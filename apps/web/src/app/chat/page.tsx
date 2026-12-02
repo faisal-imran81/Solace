@@ -162,6 +162,19 @@ export default function ChatPage() {
       const decoder = new TextDecoder()
       let buffer = ""
 
+      // Each SSE data line is JSON: {"token": "..."} or {"error": "..."}
+      const handleLine = (line: string) => {
+        if (!line.startsWith("data: ")) return
+        const raw = line.slice(6)
+        if (!raw || raw === "[DONE]") return
+        const payload = JSON.parse(raw) as { token?: string; error?: string }
+        if (payload.error) throw new Error(payload.error)
+        if (payload.token) {
+          appendToken(payload.token)
+          fullResponse += payload.token
+        }
+      }
+
       while (true) {
         const { done, value } = await reader.read()
         if (done) break
@@ -169,24 +182,10 @@ export default function ChatPage() {
 
         const lines = buffer.split("\n")
         buffer = lines.pop() ?? ""
-
-        for (const line of lines) {
-          if (line.startsWith("data: ")) {
-            const token = line.slice(6)
-            if (!token || token === "[DONE]") continue
-            appendToken(token)
-            fullResponse += token
-          }
-        }
+        lines.forEach(handleLine)
       }
 
-      if (buffer.startsWith("data: ")) {
-        const token = buffer.slice(6)
-        if (token && token !== "[DONE]") {
-          appendToken(token)
-          fullResponse += token
-        }
-      }
+      handleLine(buffer)
     } catch {
       setMessages((prev) => {
         const next = [...prev]
