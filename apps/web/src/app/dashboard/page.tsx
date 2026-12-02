@@ -201,7 +201,9 @@ export default function DashboardPage() {
             "Generate a short, powerful daily affirmation for mental wellness. Make it uplifting and personal. Max 2 sentences.",
         }),
       })
+      if (!res.ok) throw new Error("Affirmation request failed")
       const data = await res.json()
+      if (!data.reflection) throw new Error("Empty affirmation")
       setAffirmation(data.reflection)
     } catch {
       setAffirmation(
