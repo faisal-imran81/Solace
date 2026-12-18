@@ -122,6 +122,12 @@ export default function ChatPage() {
     const text = raw.trim()
     if (!text || isStreaming) return
 
+    // Snapshot before any state updates, so the new message isn't sent twice
+    const history: Message[] = [
+      ...messagesRef.current.filter((m) => m.content && m.content !== ERROR_MESSAGE),
+      { role: "user", content: text },
+    ]
+
     setInput("")
     if (textareaRef.current) textareaRef.current.style.height = "auto"
 
@@ -145,8 +151,6 @@ export default function ChatPage() {
         fetchSessions()
       }
     }
-
-    const history = [...messagesRef.current, { role: "user", content: text }]
 
     let fullResponse = ""
 
