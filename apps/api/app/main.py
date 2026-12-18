@@ -16,7 +16,8 @@ app.add_middleware(
         "http://localhost:3000",
         "https://solace-web-fm4f-gamma.vercel.app",
     ],
-    allow_origin_regex=r"https://.*\.vercel\.app",
+    # Any localhost port: Next.js moves to 3001, 3002... when 3000 is taken
+    allow_origin_regex=r"https://.*\.vercel\.app|http://(localhost|127\.0\.0\.1):\d+",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
