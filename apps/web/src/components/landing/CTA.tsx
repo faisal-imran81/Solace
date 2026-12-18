@@ -3,6 +3,7 @@
 import { motion } from "framer-motion"
 import { ArrowRight } from "lucide-react"
 import Link from "next/link"
+import { Pop, TiltCard } from "./TiltCard"
 
 export function CTA() {
   return (
@@ -12,7 +13,11 @@ export function CTA() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        className="relative mx-auto max-w-5xl overflow-hidden rounded-[2.5rem] bg-primary px-6 py-16 text-center text-primary-foreground shadow-float sm:px-12 sm:py-20"
+        className="mx-auto max-w-5xl"
+      >
+      <TiltCard max={5} className="rounded-[2.5rem]">
+      <div
+        className="relative overflow-hidden rounded-[2.5rem] bg-primary px-6 py-16 text-center text-primary-foreground shadow-float sm:px-12 sm:py-20"
       >
         <svg aria-hidden viewBox="0 0 400 300" className="pointer-events-none absolute inset-0 size-full opacity-[0.14]" preserveAspectRatio="xMidYMid slice">
           <circle cx="330" cy="70" r="46" className="animate-breathe" fill="currentColor" />
@@ -20,7 +25,7 @@ export function CTA() {
           <path d="M0 270 C 120 250, 260 268, 400 240 V300 H0Z" fill="currentColor" />
         </svg>
 
-        <div className="relative">
+        <Pop depth={36} className="relative">
           <h2 className="mx-auto max-w-2xl font-heading text-4xl font-normal tracking-tight sm:text-6xl">
             Start with one conversation
           </h2>
@@ -45,7 +50,9 @@ export function CTA() {
               See the features
             </a>
           </div>
-        </div>
+        </Pop>
+      </div>
+      </TiltCard>
       </motion.div>
     </section>
   )
