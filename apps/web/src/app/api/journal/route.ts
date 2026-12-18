@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { auth } from "@clerk/nextjs/server"
 
 import { prisma } from "@/lib/prisma"
+import { getInternalUserId } from "@/lib/users"
 
 export async function GET() {
   const { userId } = await auth()
@@ -9,13 +10,10 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  const user = await prisma.user.findUnique({ where: { clerkId: userId } })
-  if (!user) {
-    return NextResponse.json({ error: "User not found" }, { status: 404 })
-  }
+  const internalUserId = await getInternalUserId(userId)
 
   const journals = await prisma.journal.findMany({
-    where: { userId: user.id },
+    where: { userId: internalUserId },
     orderBy: [{ pinned: "desc" }, { updatedAt: "desc" }],
   })
 
@@ -28,10 +26,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  const user = await prisma.user.findUnique({ where: { clerkId: userId } })
-  if (!user) {
-    return NextResponse.json({ error: "User not found" }, { status: 404 })
-  }
+  const internalUserId = await getInternalUserId(userId)
 
   let body: {
     title?: unknown
@@ -51,7 +46,7 @@ export async function POST(req: Request) {
 
   const journal = await prisma.journal.create({
     data: {
-      userId: user.id,
+      userId: internalUserId,
       title: body.title,
       content: body.content,
       sentiment:
