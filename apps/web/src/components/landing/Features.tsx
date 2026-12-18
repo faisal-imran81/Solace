@@ -11,6 +11,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import { SectionLabel } from "./SectionLabel"
+import { Pop, TiltCard } from "./TiltCard"
 
 const features: { icon: LucideIcon; title: string; description: string; tone?: "clay" }[] = [
   {
@@ -80,24 +81,31 @@ export function Features() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.7, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
-              className="surface group relative rounded-3xl p-7 transition-[transform,box-shadow] duration-500 ease-out hover:-translate-y-0.5 hover:shadow-lift"
             >
-              <span
-                className={`inline-grid size-12 place-items-center rounded-[45%_55%_50%_50%/55%_45%_55%_45%] transition-[border-radius] duration-700 group-hover:rounded-[55%_45%_45%_55%/45%_55%_45%_55%] ${
-                  feature.tone === "clay"
-                    ? "bg-clay-soft text-clay-strong"
-                    : "bg-sage-soft text-sage-strong"
-                }`}
-              >
-                <feature.icon className="size-5" strokeWidth={1.75} />
-              </span>
+              <TiltCard className="surface group rounded-3xl p-7 transition-shadow duration-500 hover:shadow-float">
+                <Pop depth={50}>
+                  <span
+                    className={`inline-grid size-14 place-items-center rounded-[45%_55%_50%_50%/55%_45%_55%_45%] shadow-lift transition-[border-radius] duration-700 group-hover:rounded-[55%_45%_45%_55%/45%_55%_45%_55%] ${
+                      feature.tone === "clay"
+                        ? "bg-gradient-to-br from-clay-soft to-clay/40 text-clay-strong"
+                        : "bg-gradient-to-br from-sage-soft to-sage/45 text-sage-strong"
+                    }`}
+                  >
+                    <feature.icon className="size-6" strokeWidth={1.75} />
+                  </span>
+                </Pop>
 
-              <h3 className="mt-5 font-heading text-xl font-medium text-foreground">
-                {feature.title}
-              </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-                {feature.description}
-              </p>
+                <Pop depth={28}>
+                  <h3 className="mt-5 font-heading text-xl font-medium text-foreground">
+                    {feature.title}
+                  </h3>
+                </Pop>
+                <Pop depth={14}>
+                  <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                    {feature.description}
+                  </p>
+                </Pop>
+              </TiltCard>
             </motion.div>
           ))}
         </div>
