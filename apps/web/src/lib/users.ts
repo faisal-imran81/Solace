@@ -10,9 +10,12 @@ export async function getInternalUserId(clerkId: string) {
   if (existing) return existing.id
 
   const clerkUser = await currentUser()
+  // upsert: a new user's first page can send several requests at once
   return prisma.user
-    .create({
-      data: {
+    .upsert({
+      where: { clerkId },
+      update: {},
+      create: {
         clerkId,
         email: clerkUser?.emailAddresses?.[0]?.emailAddress ?? null,
         name: clerkUser?.firstName ?? null,
