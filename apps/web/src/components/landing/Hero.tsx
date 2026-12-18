@@ -1,9 +1,15 @@
 "use client"
 
-import { motion } from "framer-motion"
-import { ArrowRight } from "lucide-react"
+import { motion, useReducedMotion } from "framer-motion"
+import { ArrowRight, MousePointerClick } from "lucide-react"
 import Link from "next/link"
+import dynamic from "next/dynamic"
 import { GardenWindow } from "@/components/brand/Garden"
+
+const GardenScene = dynamic(() => import("@/components/three/GardenScene"), {
+  ssr: false,
+  loading: () => <GardenWindow className="mx-auto w-full max-w-[19rem] sm:max-w-sm" />,
+})
 
 const fadeUp = {
   initial: { opacity: 0, y: 14 },
@@ -12,6 +18,7 @@ const fadeUp = {
 }
 
 export function Hero() {
+  const reduce = useReducedMotion() ?? false
   return (
     <section className="relative overflow-hidden px-5 pt-32 pb-20 sm:pt-40 lg:pb-28">
       <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -80,10 +87,18 @@ export function Hero() {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
-          className="relative mx-auto w-full max-w-[19rem] sm:max-w-sm lg:max-w-md"
+          className="relative mx-auto w-full max-w-md lg:max-w-lg"
         >
-          <div aria-hidden className="absolute inset-x-6 -bottom-4 h-10 rounded-[50%] bg-foreground/10 blur-xl" />
-          <GardenWindow className="relative drop-shadow-sm" />
+          <div aria-hidden className="absolute inset-[12%] rounded-full bg-sage-soft opacity-80 blur-3xl dark:opacity-25" />
+          <div className="relative grid aspect-square w-full place-items-center">
+            <div className="absolute inset-0">
+              <GardenScene reducedMotion={reduce} />
+            </div>
+          </div>
+          <p className="relative mt-1 flex items-center justify-center gap-1.5 text-xs text-faint">
+            <MousePointerClick aria-hidden className="size-3.5" />
+            Move around it. Give the orb a tap.
+          </p>
         </motion.div>
       </div>
     </section>
