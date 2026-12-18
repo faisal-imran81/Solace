@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { auth } from "@clerk/nextjs/server"
 
 import { prisma } from "@/lib/prisma"
+import { getInternalUserId } from "@/lib/users"
 
 export async function POST() {
   const { userId } = await auth()
@@ -9,13 +10,10 @@ export async function POST() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  const user = await prisma.user.findUnique({ where: { clerkId: userId } })
-  if (!user) {
-    return NextResponse.json({ error: "User not found" }, { status: 404 })
-  }
+  const internalUserId = await getInternalUserId(userId)
 
   const session = await prisma.chatSession.create({
-    data: { userId: user.id, title: "New Conversation" },
+    data: { userId: internalUserId, title: "New Conversation" },
   })
 
   return NextResponse.json({ sessionId: session.id })
@@ -27,13 +25,10 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
-  const user = await prisma.user.findUnique({ where: { clerkId: userId } })
-  if (!user) {
-    return NextResponse.json({ error: "User not found" }, { status: 404 })
-  }
+  const internalUserId = await getInternalUserId(userId)
 
   const sessions = await prisma.chatSession.findMany({
-    where: { userId: user.id },
+    where: { userId: internalUserId },
     orderBy: { updatedAt: "desc" },
     take: 20,
     select: { id: true, title: true, pinned: true, createdAt: true, updatedAt: true },
