@@ -66,8 +66,17 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "sessionId is required" }, { status: 400 })
   }
 
+  // Only return messages from a session the signed-in user owns
+  const session = await prisma.chatSession.findFirst({
+    where: { id: sessionId, user: { clerkId: userId } },
+    select: { id: true },
+  })
+  if (!session) {
+    return NextResponse.json({ error: "Session not found" }, { status: 404 })
+  }
+
   const messages = await prisma.message.findMany({
-    where: { sessionId },
+    where: { sessionId: session.id },
     orderBy: { createdAt: "asc" },
     select: { id: true, role: true, content: true, createdAt: true },
   })
